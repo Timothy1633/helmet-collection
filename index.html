@@ -220,13 +220,8 @@
         .card-inner {
             position: relative; width: 100%; height: 100%;
             transform-style: preserve-3d;
-            -webkit-transform-style: preserve-3d;
             transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-            -webkit-transition: -webkit-transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
             cursor: pointer;
-            will-change: transform;
-            -webkit-perspective: 1000px;
-            perspective: 1000px;
         }
         .card-inner.is-flipped { transform: rotateY(180deg) !important; }
         /* 确保整个卡片区域都可点击 */
@@ -238,10 +233,7 @@
         }
         .face {
             position: absolute; width: 100%; height: 100%;
-            -webkit-backface-visibility: hidden;
             backface-visibility: hidden;
-            -webkit-transform: translateZ(0);
-            transform: translateZ(0);
             border-radius: var(--card-radius);
             border: 10px solid white;
             background: white;
@@ -249,16 +241,7 @@
             box-shadow: 0 4px 20px rgba(0, 60, 100, 0.08);
             transition: box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .face.front {
-            -webkit-transform: rotateY(0deg);
-            transform: rotateY(0deg);
-            z-index: 2;
-        }
-        .face.back {
-            -webkit-transform: rotateY(180deg);
-            transform: rotateY(180deg);
-            z-index: 1;
-        }
+        .back { transform: rotateY(180deg); }
         .card-inner:hover .face {
             box-shadow: 0 0 0 1.5px var(--electric-blue), 0 12px 40px rgba(0, 60, 100, 0.12);
         }
@@ -649,59 +632,24 @@
         });
 
         // 检测是否为触摸设备
-        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-
-        // 翻转卡片
-        function flipCard(inner) {
-            inner.classList.toggle('is-flipped');
-        }
-
-        // 绑定翻转 + 鼠标倾斜（桌面端）
-        document.querySelectorAll('.card-wrapper').forEach(wrapper => {
-            const inner = wrapper.querySelector('.card-inner');
-            let touchStartX = 0;
-            let touchStartY = 0;
-
-            // 桌面端鼠标倾斜
-            if (!isTouchDevice) {
-                wrapper.addEventListener('mousemove', (e) => {
-                    if (inner.classList.contains('is-flipped')) return;
-                    const rect = wrapper.getBoundingClientRect();
-                    const xRot = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
-                    const yRot = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
-                    inner.style.transform = `rotateX(${xRot}deg) rotateY(${yRot}deg) scale(1.03)`;
-                });
-                wrapper.addEventListener('mouseleave', () => {
-                    if (!inner.classList.contains('is-flipped')) {
-                        inner.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
-                    }
-                });
-            }
-
-            // 点击翻转
-            wrapper.addEventListener('click', (e) => {
-                flipCard(inner);
+        // 鼠标倾斜 + 点击翻转
+        document.querySelectorAll('.card-wrapper').forEach(card => {
+            const inner = card.querySelector('.card-inner');
+            inner.addEventListener('click', () => {
+                inner.classList.toggle('is-flipped');
             });
-
-            // 触摸滑动翻转（移动端额外支持上下滑也能翻）
-            if (isTouchDevice) {
-                wrapper.addEventListener('touchstart', (e) => {
-                    touchStartX = e.touches[0].clientX;
-                    touchStartY = e.touches[0].clientY;
-                }, { passive: true });
-
-                wrapper.addEventListener('touchend', (e) => {
-                    const dx = e.changedTouches[0].clientX - touchStartX;
-                    const dy = e.changedTouches[0].clientY - touchStartY;
-                    const absX = Math.abs(dx);
-                    const absY = Math.abs(dy);
-                    // 水平或垂直滑动超过 40px 则视为翻转手势
-                    if (Math.max(absX, absY) > 40 && absX > absY * 0.5 && absY > absX * 0.3) {
-                        e.preventDefault();
-                        flipCard(inner);
-                    }
-                }, { passive: false });
-            }
+            card.addEventListener('mousemove', (e) => {
+                if (inner.classList.contains('is-flipped')) return;
+                const rect = card.getBoundingClientRect();
+                const xRot = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
+                const yRot = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+                inner.style.transform = `rotateX(${xRot}deg) rotateY(${yRot}deg) scale(1.03)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                if (!inner.classList.contains('is-flipped')) {
+                    inner.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+                }
+            });
         });
 
         // 动态排版逻辑：根据屏幕宽度决定列数和错落样式
