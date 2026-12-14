@@ -111,27 +111,33 @@
         .grid-container {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 60px 50px;
-            padding: 0 7vw 150px 7vw;
-            max-width: 1800px;
+            gap: 50px 70px;
+            padding: 0 8vw 150px 8vw;
+            max-width: 1700px;
             margin: 0 auto;
             align-items: start;
         }
 
         /* ─── 响应式断点：5 档，最高 4 列 ─── */
 
-        /* 超宽屏 ≥ 1600px — 4 列更宽松 */
-        @media (min-width: 1600px) {
-            .grid-container { gap: 70px 60px; padding: 0 8vw 150px 8vw; }
-            :root { --stagger-offset: 100px; }
+        /* 超宽屏 ≥ 1700px — 4 列宽松 */
+        @media (min-width: 1700px) {
+            .grid-container { gap: 60px 80px; padding: 0 9vw 150px 9vw; max-width: 1900px; }
+            :root { --stagger-offset: 80px; }
         }
 
-        /* 中小桌面 901–1400px — 3 列 */
-        @media (max-width: 1400px) and (min-width: 901px) {
+        /* 普通桌面 1201–1700px — 4 列 */
+        @media (max-width: 1700px) and (min-width: 1201px) {
+            .grid-container { gap: 50px 60px; padding: 0 7vw 150px 7vw; }
+            :root { --stagger-offset: 70px; }
+        }
+
+        /* 中小桌面 901–1200px — 3 列 */
+        @media (max-width: 1200px) and (min-width: 901px) {
             .grid-container {
                 grid-template-columns: repeat(3, 1fr);
-                gap: 55px 45px;
-                padding: 0 6vw 150px 6vw;
+                gap: 50px 60px;
+                padding: 0 7vw 150px 7vw;
             }
         }
 
@@ -139,10 +145,10 @@
         @media (max-width: 900px) and (min-width: 601px) {
             .grid-container {
                 grid-template-columns: repeat(2, 1fr);
-                gap: 70px 35px;
-                padding: 0 6vw 120px 6vw;
+                gap: 55px 50px;
+                padding: 0 7vw 120px 7vw;
             }
-            :root { --card-radius: 28px; --stagger-offset: 70px; }
+            :root { --card-radius: 28px; --stagger-offset: 60px; }
             .face { border-width: 8px; }
             .card-info { margin-top: 20px; min-height: 50px; }
             .card-title { font-size: 0.75rem; letter-spacing: 2px; color: #00ccff; }
@@ -155,12 +161,12 @@
             .footer-text { font-size: 0.9rem; letter-spacing: 6px; }
         }
 
-        /* 手机 ≤ 600px — 2 列紧凑版 */
+        /* 手机 ≤ 600px — 2 列 */
         @media (max-width: 600px) {
             .grid-container {
                 grid-template-columns: repeat(2, 1fr);
-                gap: 45px 18px;
-                padding: 0 5vw 100px 5vw;
+                gap: 45px 28px;
+                padding: 0 6vw 100px 6vw;
             }
             :root { --card-radius: 14px; --stagger-offset: 45px; }
             .face { border-width: 5px; }
@@ -686,7 +692,7 @@
         // 动态排版逻辑：根据屏幕宽度决定列数和错落样式
         function getColumnCount() {
             const w = window.innerWidth;
-            if (w >= 1401) return 4;
+            if (w >= 1201) return 4;
             if (w >= 901) return 3;
             return 2;
         }
