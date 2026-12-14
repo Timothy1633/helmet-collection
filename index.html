@@ -144,9 +144,10 @@
             }
             :root { --card-radius: 28px; --stagger-offset: 70px; }
             .face { border-width: 8px; }
-            .label h2 { font-size: 0.8rem; letter-spacing: 1.5px; }
-            .back .date-label h3 { font-size: 0.72rem; letter-spacing: 1.5px; }
-            .back .date-label p { font-size: 0.62rem; letter-spacing: 2px; }
+            .card-info { margin-top: 20px; min-height: 50px; }
+            .card-title { font-size: 0.75rem; letter-spacing: 2px; color: #00ccff; }
+            .card-gp { font-size: 0.72rem; letter-spacing: 1.5px; }
+            .card-date { font-size: 0.62rem; letter-spacing: 2px; }
 
             /* 平板 footer 适配 */
             footer { padding: 100px 20px 140px 20px; }
@@ -167,11 +168,10 @@
             .card-inner.is-flipped:active { transform: rotateY(180deg) scale(0.97) !important; }
             .card-inner:hover .front img { transform: scale(1); }
             .card-inner:hover .face { box-shadow: 0 4px 20px rgba(0, 60, 100, 0.08); }
-            .label { padding: 20px 8px 12px 8px; }
-            .label h2 { font-size: 0.65rem; letter-spacing: 1px; }
-            .back .date-label { padding: 20px 8px 12px 8px; }
-            .back .date-label h3 { font-size: 0.6rem; letter-spacing: 1px; }
-            .back .date-label p { font-size: 0.5rem; letter-spacing: 1.5px; margin-top: 2px; }
+            .card-info { margin-top: 18px; min-height: 46px; }
+            .card-title { font-size: 0.65rem; letter-spacing: 1.5px; color: #00ccff; }
+            .card-gp { font-size: 0.62rem; letter-spacing: 1px; }
+            .card-date { font-size: 0.52rem; letter-spacing: 1.5px; margin-top: 2px; }
             .search-container { max-width: 220px; margin-bottom: 55px; }
             #searchInput { font-size: 0.7rem; letter-spacing: 3px; }
             .search-placeholder-text { font-size: 0.7rem; letter-spacing: 3px; }
@@ -248,39 +248,61 @@
         }
         .card-inner:hover .front img { transform: scale(1.05); }
         .card-inner.is-flipped .back img { transform: scale(1); }
-        .label, .date-label {
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-            transform: translateZ(0);
-        }
-        .label {
-            position: absolute; bottom: 0; left: 0; width: 100%;
-            background: linear-gradient(to top, white 20%, transparent);
-            padding: 30px 10px 15px 10px; text-align: center;
-            z-index: 2;
-        }
-        .label h2 { font-family: var(--font-display); font-size: 0.85rem; color: #00ccff; text-transform: uppercase; letter-spacing: 2px; margin: 0; }
-
         .back { transform: rotateY(180deg); }
-        .back .date-label {
-            position: absolute; bottom: 0; left: 0; width: 100%;
-            background: linear-gradient(to top, white 20%, transparent);
-            padding: 30px 10px 15px 10px; text-align: center;
+
+        /* 卡片下方信息栏 */
+        .card-info {
+            position: relative;
+            margin-top: 24px;
+            text-align: center;
+            min-height: 52px;
         }
-        .back .date-label h3 {
+        .card-info-front, .card-info-back {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .card-info-front {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .card-info-back {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .card-inner.is-flipped ~ .card-info .card-info-front {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        .card-inner.is-flipped ~ .card-info .card-info-back {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            color: #00ccff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+            font-weight: 400;
+        }
+        .card-gp {
             font-family: var(--font-display);
             font-size: 0.75rem;
             color: var(--f-red);
             text-transform: uppercase;
             letter-spacing: 2px;
             margin: 0;
+            font-weight: 400;
             font-style: italic;
         }
-        .back .date-label p {
+        .card-date {
             font-family: var(--font-body);
-            font-size: 0.65rem;
-            color: rgba(0,0,0,0.5);
-            letter-spacing: 3px;
+            font-size: 0.62rem;
+            color: rgba(0,0,0,0.4);
+            letter-spacing: 2.5px;
             margin: 4px 0 0 0;
             text-transform: uppercase;
         }
@@ -587,14 +609,18 @@
                 <div class="card-inner">
                     <div class="face front">
                         <img src="f${item.id}.jpg" onerror="if(!this.getAttribute('data-tried')){this.setAttribute('data-tried', '1'); this.src='F${item.id}.jpg';}" alt="Front">
-                        <div class="label"><h2>${item.title}</h2></div>
                     </div>
                     <div class="face back">
                         <img src="b${item.id}.jpg" onerror="if(!this.getAttribute('data-tried')){this.setAttribute('data-tried', '1'); this.src='B${item.id}.jpg';}" alt="Back">
-                        <div class="date-label">
-                            <h3>${item.gp}</h3>
-                            <p>${item.date}</p>
-                        </div>
+                    </div>
+                </div>
+                <div class="card-info">
+                    <div class="card-info-front">
+                        <h3 class="card-title">${item.title}</h3>
+                    </div>
+                    <div class="card-info-back">
+                        <h3 class="card-gp">${item.gp}</h3>
+                        <p class="card-date">${item.date}</p>
                     </div>
                 </div>
             `;
